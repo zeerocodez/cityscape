@@ -178,3 +178,21 @@ export interface Review {
   propertyTitle?: string;
   date: string;
 }
+
+export interface SaleTransaction {
+  id: string;
+  propertyTitle: string;
+  buyerName: string;
+  salePriceUSD: number;
+  commissionRatePct: number; // e.g. 5%
+  totalCommissionUSD: number;
+  agentSplitPct: number; // e.g. 70% agent, 30% agency
+  agentCommissionUSD: number;
+  agencyNetUSD: number;
+  agentName: string;
+  agentId: string;
+  closingDate: string;
+  status: "Completed" | "Pending Escrow" | "Under Contract" | "Cancelled";
+  paymentReference?: string;
+}
+

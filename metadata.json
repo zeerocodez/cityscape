@@ -1,0 +1,6 @@
+{
+  "name": "Cityscape Luxury Properties",
+  "description": "Modern, premium real estate website featuring luxury homes, lands, commercial properties, virtual tours, mortgage calculator, agent portal, user dashboard, and admin panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -999,3 +999,114 @@ export const MOCK_SALES_TRANSACTIONS: import("../types").SaleTransaction[] = [
   },
 ];
 
+export const MOCK_AGENT_APPLICATIONS: import("../types").AgentApplication[] = [
+  {
+    id: "app-201",
+    fullName: "Chidi Okonkwo",
+    email: "chidi.okonkwo@gmail.com",
+    phone: "+234 803 912 3456",
+    whatsapp: "+2348039123456",
+    agencyOrBrokerage: "Apex Realty Network",
+    licenseNumber: "RE-LAG-2024-8891",
+    experienceYears: 6,
+    locationsCovered: ["Lagos", "Ikoyi", "Lekki"],
+    specialty: "Luxury Residential Waterfronts",
+    photoUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=400",
+    bio: "Experienced luxury estate agent specializing in high-end waterfront acquisitions in Ikoyi and Banana Island. Passionate about transparent deal execution and client privacy.",
+    agreedToTerms: true,
+    agreedToSOP: true,
+    digitalSignature: "Chidi Okonkwo",
+    submissionDate: "2026-07-25",
+    status: "Pending",
+    commissionSplitPct: 70,
+  },
+  {
+    id: "app-202",
+    fullName: "Fatima Al-Hassan",
+    email: "fatima.alhassan@gmail.com",
+    phone: "+234 812 554 9901",
+    whatsapp: "+2348125549901",
+    agencyOrBrokerage: "Maitama Prime Brokers",
+    licenseNumber: "RE-FCT-2023-4102",
+    experienceYears: 8,
+    locationsCovered: ["Abuja", "Maitama", "Guzape"],
+    specialty: "Diplomatic Residences & Commercial Towers",
+    photoUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=400",
+    bio: "Focusing on foreign embassy leases, high-yield commercial space acquisitions, and government diplomatic housing in Maitama & Asokoro.",
+    agreedToTerms: true,
+    agreedToSOP: true,
+    digitalSignature: "Fatima Al-Hassan",
+    submissionDate: "2026-07-26",
+    status: "Pending",
+    commissionSplitPct: 70,
+  },
+  {
+    id: "app-203",
+    fullName: "Victoria Sterling",
+    email: "victoria.sterling@cityscape.com.ng",
+    phone: "+234 8102938471",
+    whatsapp: "+2348102938471",
+    agencyOrBrokerage: "Cityscape Luxury Properties",
+    licenseNumber: "RE-CS-002",
+    experienceYears: 12,
+    locationsCovered: ["Lagos", "Abuja", "Dubai"],
+    specialty: "Luxury Estates & Penthouses",
+    photoUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=600",
+    bio: "Specialist in waterfront mansions, diplomatic penthouses, and high-yielding commercial acquisitions.",
+    agreedToTerms: true,
+    agreedToSOP: true,
+    digitalSignature: "Victoria Sterling",
+    submissionDate: "2026-01-10",
+    status: "Approved",
+    commissionSplitPct: 70,
+  },
+  {
+    id: "app-204",
+    fullName: "Marcus Vance",
+    email: "marcus.vance@cityscape.com.ng",
+    phone: "+234 8102889091",
+    whatsapp: "+2348102889091",
+    agencyOrBrokerage: "Cityscape Luxury Properties",
+    licenseNumber: "RE-CS-003",
+    experienceYears: 14,
+    locationsCovered: ["Port Harcourt", "Benin City", "Lagos"],
+    specialty: "Commercial & Investment Land Banks",
+    photoUrl: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=600",
+    bio: "Advises institutional funds and private equity buyers on prime commercial towers and large land bank acquisitions.",
+    agreedToTerms: true,
+    agreedToSOP: true,
+    digitalSignature: "Marcus Vance",
+    submissionDate: "2026-02-14",
+    status: "Approved",
+    commissionSplitPct: 70,
+  },
+];
+
+export const CITYSCAPE_SOP_AGREEMENT = {
+  title: "Cityscape Luxury Properties — Independent Agent & Brokerage Agreement & SOP Code of Conduct",
+  version: "v2026.1",
+  sections: [
+    {
+      heading: "1. Ethical Representation & Mandatory Anti-Fraud Standard",
+      content: "All registered Cityscape agents must maintain full transparency, absolute financial honesty, and verify all property land titles (C of O, Governor's Consent, Gazette) before representing any transaction to prospective buyers. Secret markups or undisclosed buyer fees are strictly prohibited and result in immediate license revocation."
+    },
+    {
+      heading: "2. Commission Structure & Escrow Payouts",
+      content: "Standard agency commission is set at 5% of gross closed transaction value. The approved agent receives a default 70% commission split (or as customized by executive admin), with 30% retained by Cityscape for platform infrastructure, legal title verification, global marketing, and escrow guarantee. Payouts are dispatched within 48 hours of escrow clearance."
+    },
+    {
+      heading: "3. Listing Verification & Exclusive Mandates",
+      content: "Every property uploaded or listed under the Cityscape brand must possess verifiable ownership documentation. Off-market luxury listings must have written seller authorization. Agents must schedule site inspections with 24-hour advance notice through the Cityscape portal."
+    },
+    {
+      heading: "4. Client Confidentiality & Non-Solicitation",
+      content: "High-net-worth client identities, purchase budgets, and financial records are strictly confidential under the Cityscape NDA framework. Agents are forbidden from diverting registered buyers or sellers outside the official portal."
+    },
+    {
+      heading: "5. Digital Records & Audit Trails",
+      content: "Agents agree to log all sales agreements, deposit receipts, inspection appointments, and closing contracts within their personal Agent Portal dashboard for compliance audit."
+    }
+  ]
+};
+
+

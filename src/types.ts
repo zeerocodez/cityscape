@@ -69,6 +69,30 @@ export interface Property {
   };
 }
 
+export type AgentStatus = "Pending" | "Approved" | "Rejected";
+
+export interface AgentApplication {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  whatsapp: string;
+  agencyOrBrokerage?: string;
+  licenseNumber: string;
+  experienceYears: number;
+  locationsCovered: string[];
+  specialty: string;
+  photoUrl?: string;
+  bio: string;
+  agreedToTerms: boolean;
+  agreedToSOP: boolean;
+  digitalSignature: string;
+  submissionDate: string;
+  status: AgentStatus;
+  rejectionReason?: string;
+  commissionSplitPct: number; // e.g. 70
+}
+
 export interface Agent {
   id: string;
   name: string;
@@ -83,6 +107,9 @@ export interface Agent {
   activeListingsCount: number;
   totalTransactionsCount: number;
   locationsCovered: string[];
+  licenseNumber?: string;
+  commissionSplitPct?: number;
+  status?: AgentStatus;
   socialLinks?: {
     linkedin?: string;
     instagram?: string;

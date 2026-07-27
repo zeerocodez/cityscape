@@ -21,6 +21,8 @@ import {
   PieChart as PieChartIcon,
   Filter,
   X,
+  LogOut,
+  ShieldCheck,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -34,8 +36,8 @@ import {
   CartesianGrid,
   Legend,
 } from "recharts";
-import { Property, Currency, SaleTransaction } from "../types";
-import { MOCK_PROPERTIES, MOCK_AGENTS, MOCK_SALES_TRANSACTIONS } from "../data/mockData";
+import { Property, Currency, SaleTransaction, AgentApplication } from "../types";
+import { MOCK_PROPERTIES, MOCK_AGENTS, MOCK_SALES_TRANSACTIONS, MOCK_AGENT_APPLICATIONS, CITYSCAPE_SOP_AGREEMENT } from "../data/mockData";
 import { formatPrice } from "../utils/formatters";
 
 interface AdminDashboardProps {
@@ -46,6 +48,10 @@ interface AdminDashboardProps {
   onUpdateProperty?: (p: Property) => void;
   onDeleteProperty?: (id: string) => void;
   onToggleFeatured?: (id: string) => void;
+  agentApplications?: AgentApplication[];
+  onApproveApplication?: (appId: string, splitPct: number) => void;
+  onRejectApplication?: (appId: string, reason: string) => void;
+  onLogout?: () => void;
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
@@ -56,6 +62,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onUpdateProperty: onUpdatePropertyProp,
   onDeleteProperty: onDeletePropertyProp,
   onToggleFeatured: onToggleFeaturedProp,
+  agentApplications: agentApplicationsProp,
+  onApproveApplication: onApproveApplicationProp,
+  onRejectApplication: onRejectApplicationProp,
+  onLogout,
 }) => {
   const [properties, setProperties] = useState<Property[]>(
     propertiesProp && propertiesProp.length > 0 ? propertiesProp : MOCK_PROPERTIES
@@ -67,8 +77,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   }, [propertiesProp]);
 
+  // Agent Applications State
+  const [applications, setApplications] = useState<AgentApplication[]>(
+    agentApplicationsProp || MOCK_AGENT_APPLICATIONS
+  );
+
+  useEffect(() => {
+    if (agentApplicationsProp) {
+      setApplications(agentApplicationsProp);
+    }
+  }, [agentApplicationsProp]);
+
+  const [selectedAppForModal, setSelectedAppForModal] = useState<AgentApplication | null>(null);
+  const [customSplitPct, setCustomSplitPct] = useState<number>(70);
+  const [rejectionReasonInput, setRejectionReasonInput] = useState("");
+
   const [transactions, setTransactions] = useState<SaleTransaction[]>(MOCK_SALES_TRANSACTIONS);
-  const [activeTab, setActiveTab] = useState<"overview" | "sales" | "inquiries" | "agents">("sales");
+  const [activeTab, setActiveTab] = useState<"overview" | "sales" | "inquiries" | "agents" | "onboarding">("onboarding");
 
   const [searchQuery, setSearchQuery] = useState("");
   const [salesSearchQuery, setSalesSearchQuery] = useState("");
@@ -117,6 +142,38 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [saleAgentName, setSaleAgentName] = useState(MOCK_AGENTS[0]?.name || "Engr. Akracy Akra");
   const [saleClosingDate, setSaleClosingDate] = useState(new Date().toISOString().split("T")[0]);
   const [saleStatus, setSaleStatus] = useState<"Completed" | "Pending Escrow" | "Under Contract">("Completed");
+
+  const pendingAppsCount = applications.filter((a) => a.status === "Pending").length;
+
+  const handleApproveApp = (appId: string, split: number) => {
+    if (onApproveApplicationProp) {
+      onApproveApplicationProp(appId, split);
+    } else {
+      setApplications((prev) =>
+        prev.map((a) =>
+          a.id === appId
+            ? { ...a, status: "Approved", commissionSplitPct: split }
+            : a
+        )
+      );
+    }
+    setSelectedAppForModal(null);
+  };
+
+  const handleRejectApp = (appId: string, reason: string) => {
+    if (onRejectApplicationProp) {
+      onRejectApplicationProp(appId, reason);
+    } else {
+      setApplications((prev) =>
+        prev.map((a) =>
+          a.id === appId
+            ? { ...a, status: "Rejected", rejectionReason: reason }
+            : a
+        )
+      );
+    }
+    setSelectedAppForModal(null);
+  };
 
   // Calculations for Portfolio Valuation
   const totalValuationUSD = properties.reduce((acc, p) => acc + p.priceUSD, 0);
@@ -458,6 +515,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <Plus className="w-4 h-4" />
             <span>Add New Listing</span>
           </button>
+
+          {onLogout && (
+            <button
+              onClick={onLogout}
+              className="px-4 py-2.5 rounded-xl border border-rose-800/80 bg-rose-950/60 hover:bg-rose-900 text-rose-300 hover:text-white text-xs font-bold transition-colors flex items-center gap-2 cursor-pointer shadow-md"
+              title="Sign Out of Admin"
+            >
+              <LogOut className="w-4 h-4 text-rose-400" />
+              <span>Sign Out</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -519,6 +587,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* Tabs Bar */}
       <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
         <button
+          onClick={() => setActiveTab("onboarding")}
+          className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 ${
+            activeTab === "onboarding"
+              ? "bg-slate-900 text-white shadow-sm"
+              : "text-slate-600 hover:bg-slate-100"
+          }`}
+        >
+          <Award className="w-4 h-4 text-emerald-400" />
+          <span>Agent Applications & Onboarding</span>
+          {pendingAppsCount > 0 && (
+            <span className="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 font-black text-[10px] animate-pulse">
+              {pendingAppsCount} Pending
+            </span>
+          )}
+        </button>
+        <button
           onClick={() => setActiveTab("sales")}
           className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 ${
             activeTab === "sales"
@@ -563,6 +647,161 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <span>Agents & Advisors ({MOCK_AGENTS.length})</span>
         </button>
       </div>
+
+      {/* TAB 0: Agent Applications & Onboarding */}
+      {activeTab === "onboarding" && (
+        <div className="space-y-8">
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+              <div>
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold text-[10px] uppercase tracking-wider">
+                  Admin Onboarding Portal
+                </span>
+                <h3 className="text-xl font-black text-slate-900 mt-1">
+                  Agent Applications & SOP Compliance Review
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Review new agent signups, verify real estate licenses, inspect signed SOP code of conduct, and assign custom commission splits.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="px-3 py-1.5 bg-slate-900 text-white font-black text-xs rounded-xl flex items-center gap-1.5">
+                  <span>{pendingAppsCount} Pending Review</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Pending Applications List */}
+            <div className="space-y-4">
+              <h4 className="text-xs font-black uppercase tracking-wider text-slate-500">
+                Pending Agent Signup Requests ({pendingAppsCount})
+              </h4>
+
+              {pendingAppsCount === 0 ? (
+                <div className="p-8 text-center bg-slate-50 rounded-2xl border border-slate-200 text-slate-500 space-y-2">
+                  <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto" />
+                  <p className="text-xs font-bold text-slate-700">All agent applications are reviewed!</p>
+                  <p className="text-[11px] text-slate-400">New agents who sign up from the home page or navbar will appear here automatically.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {applications
+                    .filter((a) => a.status === "Pending")
+                    .map((app) => (
+                      <div
+                        key={app.id}
+                        className="bg-white border-2 border-slate-200 hover:border-blue-500 rounded-2xl p-5 shadow-xs transition-all space-y-4"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-center gap-3">
+                            <img
+                              src={
+                                app.photoUrl ||
+                                "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=300"
+                              }
+                              alt={app.fullName}
+                              className="w-12 h-12 rounded-2xl object-cover border border-slate-200 shrink-0"
+                            />
+                            <div>
+                              <h5 className="font-extrabold text-slate-900 text-sm">
+                                {app.fullName}
+                              </h5>
+                              <p className="text-xs text-slate-500">{app.email}</p>
+                              <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md inline-block mt-0.5">
+                                {app.agencyOrBrokerage || "Independent"} • {app.experienceYears} Yrs Exp
+                              </span>
+                            </div>
+                          </div>
+
+                          <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px] uppercase tracking-wider shrink-0">
+                            Pending
+                          </span>
+                        </div>
+
+                        <div className="p-3 bg-slate-50 rounded-xl space-y-1.5 text-xs text-slate-700 border border-slate-100">
+                          <div className="flex justify-between">
+                            <span className="text-slate-500">License #:</span>
+                            <span className="font-bold text-slate-900">{app.licenseNumber}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-slate-500">Specialty:</span>
+                            <span className="font-medium text-slate-800">{app.specialty}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-slate-500">SOP Agreement:</span>
+                            <span className="font-bold text-emerald-700 flex items-center gap-1">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                              Signed ("{app.digitalSignature}")
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 pt-1">
+                          <button
+                            onClick={() => {
+                              setSelectedAppForModal(app);
+                              setCustomSplitPct(app.commissionSplitPct || 70);
+                            }}
+                            className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+                          >
+                            <ShieldCheck className="w-4 h-4" />
+                            <span>Review & Onboard Candidate</span>
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              )}
+            </div>
+
+            {/* Approved / Onboarded Agents Section */}
+            <div className="pt-6 border-t border-slate-200 space-y-4">
+              <h4 className="text-xs font-black uppercase tracking-wider text-slate-500">
+                Approved & Onboarded Agents Network ({applications.filter((a) => a.status === "Approved").length})
+              </h4>
+
+              <div className="overflow-x-auto border border-slate-200 rounded-2xl">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 text-slate-700 font-extrabold uppercase border-b border-slate-200">
+                    <tr>
+                      <th className="p-3.5">Agent Candidate</th>
+                      <th className="p-3.5">License #</th>
+                      <th className="p-3.5">Specialty</th>
+                      <th className="p-3.5">Commission Split</th>
+                      <th className="p-3.5">Status</th>
+                      <th className="p-3.5">Digital Signature</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-slate-800">
+                    {applications
+                      .filter((a) => a.status === "Approved")
+                      .map((app) => (
+                        <tr key={app.id} className="hover:bg-slate-50 transition-colors">
+                          <td className="p-3.5 font-bold text-slate-900">
+                            <div>{app.fullName}</div>
+                            <div className="text-[10px] text-slate-400 font-normal">{app.email}</div>
+                          </td>
+                          <td className="p-3.5 font-mono text-slate-700">{app.licenseNumber}</td>
+                          <td className="p-3.5 text-slate-600">{app.specialty}</td>
+                          <td className="p-3.5 font-black text-emerald-600 bg-emerald-50/50">
+                            {app.commissionSplitPct || 70}% Agent / {100 - (app.commissionSplitPct || 70)}% Agency
+                          </td>
+                          <td className="p-3.5">
+                            <span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 font-bold text-[10px] rounded-full">
+                              Approved
+                            </span>
+                          </td>
+                          <td className="p-3.5 italic text-slate-500">{app.digitalSignature}</td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* TAB 1: Sales & Commissions Tracker */}
       {activeTab === "sales" && (
@@ -1480,6 +1719,161 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: Review Agent Application & Onboard */}
+      {selectedAppForModal && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 space-y-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-start justify-between border-b border-slate-100 pb-4">
+              <div className="flex items-center gap-3">
+                <img
+                  src={
+                    selectedAppForModal.photoUrl ||
+                    "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=300"
+                  }
+                  alt={selectedAppForModal.fullName}
+                  className="w-14 h-14 rounded-2xl object-cover border border-slate-200 shrink-0"
+                />
+                <div>
+                  <h3 className="text-lg font-black text-slate-900">{selectedAppForModal.fullName}</h3>
+                  <p className="text-xs text-slate-500">{selectedAppForModal.email} • {selectedAppForModal.phone}</p>
+                  <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md inline-block mt-0.5">
+                    {selectedAppForModal.agencyOrBrokerage || "Independent"} • {selectedAppForModal.experienceYears} Years Real Estate Experience
+                  </span>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setSelectedAppForModal(null)}
+                className="p-2 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Application Credentials Breakdown */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-2">
+                <span className="text-[10px] font-black uppercase text-slate-400 block">Licensing & Credentials</span>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">License Number:</span>
+                  <span className="font-bold text-slate-900 font-mono">{selectedAppForModal.licenseNumber}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Specialty:</span>
+                  <span className="font-medium text-slate-900">{selectedAppForModal.specialty}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Submitted:</span>
+                  <span className="text-slate-700">{selectedAppForModal.submittedAt}</span>
+                </div>
+              </div>
+
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-2">
+                <span className="text-[10px] font-black uppercase text-slate-400 block">Coverage Territories</span>
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {selectedAppForModal.preferredCities.map((city) => (
+                    <span key={city} className="px-2.5 py-1 bg-white border border-slate-200 rounded-lg font-semibold text-slate-800 text-[11px]">
+                      {city}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Candidate Bio */}
+            {selectedAppForModal.bio && (
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-1 text-xs">
+                <span className="text-[10px] font-black uppercase text-slate-400 block">Candidate Statement / Bio</span>
+                <p className="text-slate-700 leading-relaxed italic">"{selectedAppForModal.bio}"</p>
+              </div>
+            )}
+
+            {/* Signed SOP Compliance Verification Box */}
+            <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-200 text-xs space-y-2">
+              <div className="flex items-center gap-2 text-emerald-900 font-bold">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <span>Verified Signed SOP Agreement & Code of Ethics</span>
+              </div>
+              <p className="text-emerald-800 text-[11px] leading-relaxed">
+                Applicant accepted all 10 clauses of the CITYSCAPE Real Estate Agent SOP including anti-gazumping, escrow strictness, and 24-hr lead response time.
+              </p>
+              <div className="pt-2 border-t border-emerald-200/60 flex items-center justify-between text-[11px]">
+                <span className="text-emerald-700 font-medium">Digital Signature:</span>
+                <span className="font-mono font-bold text-slate-900 bg-white px-2.5 py-0.5 rounded-md border border-emerald-300">
+                  {selectedAppForModal.digitalSignature}
+                </span>
+              </div>
+            </div>
+
+            {/* Assign Commission Split Percentage */}
+            <div className="p-5 bg-blue-50/70 rounded-2xl border border-blue-200 space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="text-xs font-black text-slate-900 uppercase tracking-wider">
+                    Assign Agent Commission Split Share
+                  </h4>
+                  <p className="text-[11px] text-slate-500">
+                    Set default split percentage for deals closed by this agent.
+                  </p>
+                </div>
+                <span className="text-lg font-black text-blue-700 bg-white px-3 py-1 rounded-xl border border-blue-200 shadow-xs">
+                  {customSplitPct}% Agent / {100 - customSplitPct}% Firm
+                </span>
+              </div>
+
+              <input
+                type="range"
+                min="50"
+                max="90"
+                step="5"
+                value={customSplitPct}
+                onChange={(e) => setCustomSplitPct(Number(e.target.value))}
+                className="w-full accent-blue-600 cursor-pointer"
+              />
+              <div className="flex justify-between text-[10px] text-slate-400 font-bold uppercase">
+                <span>50% Standard</span>
+                <span>70% Senior Agent</span>
+                <span>80% Top Producer</span>
+                <span>90% Executive Partner</span>
+              </div>
+            </div>
+
+            {/* Rejection Reason Form */}
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-slate-700 block">Rejection / Revision Note (Optional)</label>
+              <input
+                type="text"
+                placeholder="e.g. Please update license number with official state board verification link."
+                value={rejectionReasonInput}
+                onChange={(e) => setRejectionReasonInput(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-hidden focus:border-rose-600"
+              />
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => handleRejectApp(selectedAppForModal.id, rejectionReasonInput || "Application criteria not met at this time.")}
+                className="w-full sm:w-1/3 py-3 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                <X className="w-4 h-4" />
+                <span>Reject Application</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleApproveApp(selectedAppForModal.id, customSplitPct)}
+                className="w-full sm:w-2/3 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition-colors cursor-pointer shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Approve & Onboard Agent ({customSplitPct}% Split)</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

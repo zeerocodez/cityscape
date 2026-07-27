@@ -13,14 +13,16 @@ import { FaqPage } from "./pages/FaqPage";
 import { LegalPages } from "./pages/LegalPages";
 import { UserDashboard } from "./components/UserDashboard";
 import { AdminDashboard } from "./components/AdminDashboard";
+import { AgentDashboard } from "./components/AgentDashboard";
+import { AgentRegistrationModal } from "./components/AgentRegistrationModal";
 import { PropertyDetailsModal } from "./components/PropertyDetailsModal";
 import { PropertyCompareModal } from "./components/PropertyCompareModal";
 import { AppointmentModal } from "./components/AppointmentModal";
 import { AIAssistantModal } from "./components/AIAssistantModal";
 import { GoogleAuthModal } from "./components/GoogleAuthModal";
-import { Property, Currency, FilterState } from "./types";
-import { MOCK_PROPERTIES } from "./data/mockData";
-import { X, Lock, Mail, User, CheckCircle2, ArrowRight, ShieldAlert } from "lucide-react";
+import { Property, Currency, FilterState, AgentApplication } from "./types";
+import { MOCK_PROPERTIES, MOCK_AGENT_APPLICATIONS, MOCK_AGENTS, MOCK_SALES_TRANSACTIONS } from "./data/mockData";
+import { X, Lock, Mail, User, CheckCircle2, ArrowRight, ShieldAlert, Award, Briefcase } from "lucide-react";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<string>("home");
@@ -131,6 +133,49 @@ export default function App() {
   const [isCompareModalOpen, setIsCompareModalOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isGoogleAuthModalOpen, setIsGoogleAuthModalOpen] = useState(false);
+  const [isAgentRegistrationOpen, setIsAgentRegistrationOpen] = useState(false);
+
+  // Agent Applications State (Persisted in localStorage)
+  const [agentApplications, setAgentApplications] = useState<AgentApplication[]>(() => {
+    try {
+      const stored = localStorage.getItem("cityscape_agent_apps");
+      return stored ? JSON.parse(stored) : MOCK_AGENT_APPLICATIONS;
+    } catch {
+      return MOCK_AGENT_APPLICATIONS;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("cityscape_agent_apps", JSON.stringify(agentApplications));
+    } catch (e) {
+      console.error(e);
+    }
+  }, [agentApplications]);
+
+  const handleAgentSubmitApplication = (newApp: AgentApplication) => {
+    setAgentApplications((prev) => [newApp, ...prev]);
+    setIsAgentRegistrationOpen(false);
+    setUserEmail(newApp.email);
+    setActiveTab("agent-dashboard");
+    alert(`Thank you ${newApp.fullName}! Your agent registration application has been submitted to Admin (zeerocodes@gmail.com). You can track your application status from your dashboard.`);
+  };
+
+  const handleApproveAgentApplication = (appId: string, splitPct: number) => {
+    setAgentApplications((prev) =>
+      prev.map((a) =>
+        a.id === appId ? { ...a, status: "Approved", commissionSplitPct: splitPct } : a
+      )
+    );
+  };
+
+  const handleRejectAgentApplication = (appId: string, reason: string) => {
+    setAgentApplications((prev) =>
+      prev.map((a) =>
+        a.id === appId ? { ...a, status: "Rejected", rejectionReason: reason } : a
+      )
+    );
+  };
 
   // User Auth State - Default NOT automatically logged in
   const [userEmail, setUserEmail] = useState<string | null>(() => {
@@ -141,6 +186,12 @@ export default function App() {
       return null;
     }
   });
+
+  // Check roles
+  const isUserSuperAdmin = userEmail === "zeerocodes@gmail.com";
+  const matchedAgentInMock = MOCK_AGENTS.find((a) => a.email.toLowerCase() === userEmail?.toLowerCase());
+  const matchedAgentApp = agentApplications.find((a) => a.email.toLowerCase() === userEmail?.toLowerCase());
+  const isUserAgent = isUserSuperAdmin || !!matchedAgentInMock || matchedAgentApp?.status === "Approved";
 
   useEffect(() => {
     try {
@@ -163,6 +214,8 @@ export default function App() {
     setIsAuthModalOpen(false);
     if (email === "zeerocodes@gmail.com") {
       setActiveTab("admin");
+    } else if (MOCK_AGENTS.some((a) => a.email.toLowerCase() === email.toLowerCase()) || agentApplications.some((a) => a.email.toLowerCase() === email.toLowerCase())) {
+      setActiveTab("agent-dashboard");
     } else {
       setActiveTab("user");
     }
@@ -171,10 +224,13 @@ export default function App() {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (authEmailInput.trim()) {
-      setUserEmail(authEmailInput.trim());
+      const email = authEmailInput.trim();
+      setUserEmail(email);
       setIsAuthModalOpen(false);
-      if (authEmailInput.trim() === "zeerocodes@gmail.com") {
+      if (email === "zeerocodes@gmail.com") {
         setActiveTab("admin");
+      } else if (MOCK_AGENTS.some((a) => a.email.toLowerCase() === email.toLowerCase()) || agentApplications.some((a) => a.email.toLowerCase() === email.toLowerCase())) {
+        setActiveTab("agent-dashboard");
       } else {
         setActiveTab("user");
       }
@@ -206,6 +262,10 @@ export default function App() {
         userEmail={userEmail}
         onOpenAuth={() => setIsAuthModalOpen(true)}
         onOpenAdmin={() => setActiveTab("admin")}
+        onOpenAgentSignup={() => setIsAgentRegistrationOpen(true)}
+        onOpenAgentLogin={() => setIsGoogleAuthModalOpen(true)}
+        isAgent={isUserAgent}
+        onLogout={handleLogout}
       />
 
       {/* Main View Router */}
@@ -245,6 +305,19 @@ export default function App() {
 
         {activeTab === "agents" && <AgentsPage />}
 
+        {activeTab === "agent-dashboard" && (
+          <AgentDashboard
+            agentEmail={userEmail || "agent@cityscape.com"}
+            transactions={MOCK_SALES_TRANSACTIONS}
+            properties={properties}
+            agentApplication={matchedAgentApp}
+            isVerified={isUserAgent}
+            onSelectProperty={setSelectedPropertyForModal}
+            onOpenAgentSignup={() => setIsAgentRegistrationOpen(true)}
+            onLogout={handleLogout}
+          />
+        )}
+
         {activeTab === "services" && <ServicesPage />}
 
         {activeTab === "blog" && <BlogPage />}
@@ -279,6 +352,10 @@ export default function App() {
               onUpdateProperty={handleUpdateProperty}
               onDeleteProperty={handleDeleteProperty}
               onToggleFeatured={handleToggleFeatured}
+              agentApplications={agentApplications}
+              onApproveApplication={handleApproveAgentApplication}
+              onRejectApplication={handleRejectAgentApplication}
+              onLogout={handleLogout}
             />
           ) : (
             <div className="max-w-3xl mx-auto my-16 px-4">
@@ -532,6 +609,13 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {/* Global Agent Onboarding Registration Modal */}
+      <AgentRegistrationModal
+        isOpen={isAgentRegistrationOpen}
+        onClose={() => setIsAgentRegistrationOpen(false)}
+        onSubmitApplication={handleAgentSubmitApplication}
+      />
     </div>
   );
 }

@@ -8,7 +8,7 @@ interface MortgageCalculatorProps {
 }
 
 export const MortgageCalculator: React.FC<MortgageCalculatorProps> = ({ currency }) => {
-  const [propertyValue, setPropertyValue] = useState(50000);
+  const [propertyValue, setPropertyValue] = useState(32894.7368);
   const [downPaymentPercent, setDownPaymentPercent] = useState(20);
   const [interestRate, setInterestRate] = useState(7.5);
   const [tenureYears, setTenureYears] = useState(20);
@@ -56,9 +56,9 @@ export const MortgageCalculator: React.FC<MortgageCalculatorProps> = ({ currency
             </div>
             <input
               type="range"
-              min="10000"
-              max="250000"
-              step="2500"
+              min={65.7895}
+              max={328947.3684}
+              step={657.8947}
               value={propertyValue}
               onChange={(e) => setPropertyValue(Number(e.target.value))}
               className="w-full accent-blue-600 cursor-pointer"

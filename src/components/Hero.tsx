@@ -12,20 +12,22 @@ import {
   ShieldCheck,
   Check,
 } from "lucide-react";
-import { FilterState } from "../types";
-import { PROPERTY_LOCATIONS, PROPERTY_TYPES } from "../data/mockData";
+import { FilterState, Currency } from "../types";
+import { PROPERTY_LOCATIONS, PROPERTY_TYPES, CURRENCIES } from "../data/mockData";
+import { formatPrice } from "../utils/formatters";
 
 interface HeroProps {
+  currency?: Currency;
   onSearch: (filters: Partial<FilterState>) => void;
   onOpenAIConcierge: () => void;
 }
 
-export const Hero: React.FC<HeroProps> = ({ onSearch, onOpenAIConcierge }) => {
+export const Hero: React.FC<HeroProps> = ({ currency = "NGN", onSearch, onOpenAIConcierge }) => {
   const [activeTab, setActiveTab] = useState<"For Sale" | "For Rent" | "Land" | "Commercial">("For Sale");
   const [location, setLocation] = useState("All Locations");
   const [propertyType, setPropertyType] = useState("All Types");
   const [bedrooms, setBedrooms] = useState("Any");
-  const [priceMax, setPriceMax] = useState(10000000);
+  const [priceMax, setPriceMax] = useState(328947.3684);
 
   const handleApplySearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -183,17 +185,22 @@ export const Hero: React.FC<HeroProps> = ({ onSearch, onOpenAIConcierge }) => {
                 Max Budget
               </label>
               <div className="relative">
-                <DollarSign className="w-4 h-4 text-blue-600 absolute left-3 top-3" />
+                <span className="w-4 h-4 text-blue-600 font-extrabold text-xs absolute left-3 top-2.5 flex items-center justify-center pointer-events-none">
+                  {CURRENCIES[currency]?.symbol || "₦"}
+                </span>
                 <select
                   value={priceMax}
                   onChange={(e) => setPriceMax(Number(e.target.value))}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-xs font-semibold text-slate-900 focus:outline-hidden focus:border-blue-600 cursor-pointer"
                 >
-                  <option value={10000000}>Up to $10,000,000+</option>
-                  <option value={5000000}>Up to $5,000,000</option>
-                  <option value={2500000}>Up to $2,500,000</option>
-                  <option value={1000000}>Up to $1,000,000</option>
-                  <option value={500000}>Up to $500,000</option>
+                  <option value={328947.3684}>Up to {formatPrice(328947.3684, currency as Currency)}+</option>
+                  <option value={65789.4737}>Up to {formatPrice(65789.4737, currency as Currency)}</option>
+                  <option value={32894.7368}>Up to {formatPrice(32894.7368, currency as Currency)}</option>
+                  <option value={6578.9474}>Up to {formatPrice(6578.9474, currency as Currency)}</option>
+                  <option value={3289.4737}>Up to {formatPrice(3289.4737, currency as Currency)}</option>
+                  <option value={657.8947}>Up to {formatPrice(657.8947, currency as Currency)}</option>
+                  <option value={328.9474}>Up to {formatPrice(328.9474, currency as Currency)}</option>
+                  <option value={65.7895}>Up to {formatPrice(65.7895, currency as Currency)}</option>
                 </select>
               </div>
             </div>

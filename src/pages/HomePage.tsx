@@ -47,6 +47,7 @@ export const HomePage: React.FC<HomePageProps> = ({
     <div className="space-y-0">
       {/* Hero Section */}
       <Hero
+        currency={currency}
         onSearch={(filters) => {
           onApplyFilters(filters);
           setActiveTab("properties");

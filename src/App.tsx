@@ -73,7 +73,7 @@ export default function App() {
     city: "All",
     category: "All",
     priceMin: 0,
-    priceMax: 250000,
+    priceMax: 328947.3684,
     bedrooms: "Any",
     bathrooms: "Any",
     searchKeyword: "",

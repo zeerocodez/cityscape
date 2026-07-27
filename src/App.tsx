@@ -129,6 +129,7 @@ export default function App() {
         onOpenAIConcierge={() => setIsAIConciergeOpen(true)}
         userEmail={userEmail}
         onOpenAuth={() => setIsAuthModalOpen(true)}
+        onOpenAdmin={() => setActiveTab("admin")}
       />
 
       {/* Main View Router */}

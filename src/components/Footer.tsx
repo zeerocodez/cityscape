@@ -118,6 +118,14 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab }) => {
                   Market Insights & Blog
                 </button>
               </li>
+              <li>
+                <button
+                  onClick={() => setActiveTab("admin")}
+                  className="text-amber-400 font-bold hover:text-amber-300 transition-colors cursor-pointer flex items-center gap-1"
+                >
+                  <span>Admin & Sales Portal</span>
+                </button>
+              </li>
             </ul>
           </div>
 

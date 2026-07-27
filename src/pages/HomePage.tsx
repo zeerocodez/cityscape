@@ -11,6 +11,7 @@ import { MOCK_PROPERTIES } from "../data/mockData";
 import { ArrowRight, Sparkles, Building2, PhoneCall } from "lucide-react";
 
 interface HomePageProps {
+  properties?: Property[];
   currency: Currency;
   savedPropertyIds: string[];
   onToggleSave: (id: string) => void;
@@ -24,6 +25,7 @@ interface HomePageProps {
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
+  properties,
   currency,
   savedPropertyIds,
   onToggleSave,
@@ -33,10 +35,13 @@ export const HomePage: React.FC<HomePageProps> = ({
   onOpenSchedule,
   onOpenAIConcierge,
   setActiveTab,
-  onApplyFilters, }) => {
+  onApplyFilters,
+}) => {
   const [featuredTab, setFeaturedTab] = useState<"All" | "Sale" | "Rent" | "ShortLet">("All");
 
-  const featuredProperties = MOCK_PROPERTIES.filter((p) => {
+  const propsList = properties || MOCK_PROPERTIES;
+
+  const featuredProperties = propsList.filter((p) => {
     if (featuredTab === "Sale") return p.status === "For Sale";
     if (featuredTab === "Rent") return p.status === "For Rent";
     if (featuredTab === "ShortLet") return p.status === "Short Let";

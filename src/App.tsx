@@ -18,11 +18,50 @@ import { PropertyCompareModal } from "./components/PropertyCompareModal";
 import { AppointmentModal } from "./components/AppointmentModal";
 import { AIAssistantModal } from "./components/AIAssistantModal";
 import { Property, Currency, FilterState } from "./types";
+import { MOCK_PROPERTIES } from "./data/mockData";
 import { X, Lock, Mail, User, CheckCircle2, ArrowRight } from "lucide-react";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<string>("home");
   const [currency, setCurrency] = useState<Currency>("NGN");
+
+  // Global Properties State (Persisted in localStorage so Admin Edits persist across all pages)
+  const [properties, setProperties] = useState<Property[]>(() => {
+    try {
+      const stored = localStorage.getItem("cityscape_properties_v2");
+      return stored ? JSON.parse(stored) : MOCK_PROPERTIES;
+    } catch {
+      return MOCK_PROPERTIES;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("cityscape_properties_v2", JSON.stringify(properties));
+    } catch (err) {
+      console.error(err);
+    }
+  }, [properties]);
+
+  const handleAddProperty = (newProp: Property) => {
+    setProperties((prev) => [newProp, ...prev]);
+  };
+
+  const handleUpdateProperty = (updatedProp: Property) => {
+    setProperties((prev) =>
+      prev.map((p) => (p.id === updatedProp.id ? updatedProp : p))
+    );
+  };
+
+  const handleDeleteProperty = (id: string) => {
+    setProperties((prev) => prev.filter((p) => p.id !== id));
+  };
+
+  const handleToggleFeatured = (id: string) => {
+    setProperties((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, isFeatured: !p.isFeatured } : p))
+    );
+  };
 
   // Saved Favorites State
   const [savedPropertyIds, setSavedPropertyIds] = useState<string[]>(() => {
@@ -136,6 +175,7 @@ export default function App() {
       <main className="flex-1">
         {activeTab === "home" && (
           <HomePage
+            properties={properties}
             currency={currency}
             savedPropertyIds={savedPropertyIds}
             onToggleSave={handleToggleSave}
@@ -151,6 +191,7 @@ export default function App() {
 
         {activeTab === "properties" && (
           <PropertiesPage
+            properties={properties}
             currency={currency}
             savedPropertyIds={savedPropertyIds}
             onToggleSave={handleToggleSave}
@@ -193,8 +234,13 @@ export default function App() {
 
         {activeTab === "admin" && (
           <AdminDashboard
+            properties={properties}
             currency={currency}
             onSelectProperty={setSelectedPropertyForModal}
+            onAddProperty={handleAddProperty}
+            onUpdateProperty={handleUpdateProperty}
+            onDeleteProperty={handleDeleteProperty}
+            onToggleFeatured={handleToggleFeatured}
           />
         )}
       </main>

@@ -16,6 +16,7 @@ import { PropertyCard } from "../components/PropertyCard";
 import { formatPrice } from "../utils/formatters";
 
 interface PropertiesPageProps {
+  properties?: Property[];
   currency: Currency;
   savedPropertyIds: string[];
   onToggleSave: (id: string) => void;
@@ -28,6 +29,7 @@ interface PropertiesPageProps {
 }
 
 export const PropertiesPage: React.FC<PropertiesPageProps> = ({
+  properties,
   currency,
   savedPropertyIds,
   onToggleSave,
@@ -41,8 +43,10 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
   const [viewMode, setViewMode] = useState<"grid" | "list" | "map">("grid");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
+  const propsList = properties || MOCK_PROPERTIES;
+
   // Filter Logic
-  const filteredProperties = MOCK_PROPERTIES.filter((p) => {
+  const filteredProperties = propsList.filter((p) => {
     if (
       appliedFilters.searchKeyword &&
       !p.title.toLowerCase().includes(appliedFilters.searchKeyword.toLowerCase()) &&

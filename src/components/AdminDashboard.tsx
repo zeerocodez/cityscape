@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Building2,
   Plus,
@@ -20,6 +20,7 @@ import {
   Receipt,
   PieChart as PieChartIcon,
   Filter,
+  X,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -40,13 +41,32 @@ import { formatPrice } from "../utils/formatters";
 interface AdminDashboardProps {
   currency: Currency;
   onSelectProperty: (p: Property) => void;
+  properties?: Property[];
+  onAddProperty?: (p: Property) => void;
+  onUpdateProperty?: (p: Property) => void;
+  onDeleteProperty?: (id: string) => void;
+  onToggleFeatured?: (id: string) => void;
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   currency,
   onSelectProperty,
+  properties: propertiesProp,
+  onAddProperty: onAddPropertyProp,
+  onUpdateProperty: onUpdatePropertyProp,
+  onDeleteProperty: onDeletePropertyProp,
+  onToggleFeatured: onToggleFeaturedProp,
 }) => {
-  const [properties, setProperties] = useState<Property[]>(MOCK_PROPERTIES);
+  const [properties, setProperties] = useState<Property[]>(
+    propertiesProp && propertiesProp.length > 0 ? propertiesProp : MOCK_PROPERTIES
+  );
+
+  useEffect(() => {
+    if (propertiesProp) {
+      setProperties(propertiesProp);
+    }
+  }, [propertiesProp]);
+
   const [transactions, setTransactions] = useState<SaleTransaction[]>(MOCK_SALES_TRANSACTIONS);
   const [activeTab, setActiveTab] = useState<"overview" | "sales" | "inquiries" | "agents">("sales");
 
@@ -66,6 +86,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [newBeds, setNewBeds] = useState(4);
   const [newBaths, setNewBaths] = useState(4);
   const [newSqft, setNewSqft] = useState(3200);
+
+  // Form State for Editing Property Listing
+  const [editingProperty, setEditingProperty] = useState<Property | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editPrice, setEditPrice] = useState<number>(50000);
+  const [editType, setEditType] = useState<string>("House");
+  const [editCategory, setEditCategory] = useState<string>("Houses");
+  const [editStatus, setEditStatus] = useState<string>("For Sale");
+  const [editCity, setEditCity] = useState<string>("Lagos");
+  const [editAddress, setEditAddress] = useState<string>("");
+  const [editBeds, setEditBeds] = useState<number>(4);
+  const [editBaths, setEditBaths] = useState<number>(4);
+  const [editGarages, setEditGarages] = useState<number>(2);
+  const [editBuildingSqft, setEditBuildingSqft] = useState<number>(3000);
+  const [editLandSqft, setEditLandSqft] = useState<number>(4500);
+  const [editYearBuilt, setEditYearBuilt] = useState<number>(2026);
+  const [editDescription, setEditDescription] = useState<string>("");
+  const [editImages, setEditImages] = useState<string>("");
+  const [editFeatures, setEditFeatures] = useState<string>("");
+  const [editAmenities, setEditAmenities] = useState<string>("");
+  const [editIsFeatured, setEditIsFeatured] = useState<boolean>(false);
 
   // Form State for Record Sale / Deal
   const [salePropTitle, setSalePropTitle] = useState(MOCK_PROPERTIES[0]?.title || "");
@@ -113,6 +154,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleDeleteProperty = (id: string) => {
     if (confirm("Are you sure you want to delete this property listing?")) {
       setProperties((prev) => prev.filter((p) => p.id !== id));
+      if (onDeletePropertyProp) {
+        onDeletePropertyProp(id);
+      }
     }
   };
 
@@ -120,6 +164,83 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setProperties((prev) =>
       prev.map((p) => (p.id === id ? { ...p, isFeatured: !p.isFeatured } : p))
     );
+    if (onToggleFeaturedProp) {
+      onToggleFeaturedProp(id);
+    }
+  };
+
+  const handleOpenEditModal = (p: Property) => {
+    setEditingProperty(p);
+    setEditTitle(p.title);
+    setEditPrice(p.priceUSD);
+    setEditType(p.type);
+    setEditCategory(p.category || "Houses");
+    setEditStatus(p.status);
+    setEditCity(p.city);
+    setEditAddress(p.address);
+    setEditBeds(p.bedrooms);
+    setEditBaths(p.bathrooms);
+    setEditGarages(p.garages || 2);
+    setEditBuildingSqft(p.buildingSizeSqft || 3000);
+    setEditLandSqft(p.landSizeSqft || 4500);
+    setEditYearBuilt(p.yearBuilt || 2026);
+    setEditDescription(p.description);
+    setEditImages(p.images ? p.images.join("\n") : "");
+    setEditFeatures(p.features ? p.features.join(", ") : "");
+    setEditAmenities(p.amenities ? p.amenities.join(", ") : "");
+    setEditIsFeatured(p.isFeatured);
+  };
+
+  const handleSaveEditProperty = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingProperty) return;
+
+    const parsedImages = editImages
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const parsedFeatures = editFeatures
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const parsedAmenities = editAmenities
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const updatedProp: Property = {
+      ...editingProperty,
+      title: editTitle || editingProperty.title,
+      priceUSD: Number(editPrice) || editingProperty.priceUSD,
+      type: editType as any,
+      category: editCategory as any,
+      status: editStatus as any,
+      city: editCity || editingProperty.city,
+      address: editAddress || editingProperty.address,
+      bedrooms: Number(editBeds),
+      bathrooms: Number(editBaths),
+      garages: Number(editGarages),
+      buildingSizeSqft: Number(editBuildingSqft),
+      landSizeSqft: Number(editLandSqft),
+      yearBuilt: Number(editYearBuilt),
+      description: editDescription || editingProperty.description,
+      images: parsedImages.length > 0 ? parsedImages : editingProperty.images,
+      features: parsedFeatures.length > 0 ? parsedFeatures : editingProperty.features,
+      amenities: parsedAmenities.length > 0 ? parsedAmenities : editingProperty.amenities,
+      isFeatured: editIsFeatured,
+    };
+
+    setProperties((prev) =>
+      prev.map((p) => (p.id === updatedProp.id ? updatedProp : p))
+    );
+
+    if (onUpdatePropertyProp) {
+      onUpdatePropertyProp(updatedProp);
+    }
+
+    setEditingProperty(null);
   };
 
   const handleAddProperty = (e: React.FormEvent) => {
@@ -159,6 +280,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     };
 
     setProperties((prev) => [newProp, ...prev]);
+    if (onAddPropertyProp) {
+      onAddPropertyProp(newProp);
+    }
     setShowAddModal(false);
     setNewTitle("");
     setNewAddress("");
@@ -510,8 +634,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       contentStyle={{ borderRadius: "12px", border: "1px solid #e2e8f0", boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1)" }}
                       formatter={(val: any) => [formatPrice(Number(val), currency)]}
                     />
-                    <Area type="monotone" dataKey="Volume" name="Sales Volume" stroke="#10b981" strokeWidth={2.5} fillOpacity={1} fill="url(#colorVol)" />
-                    <Area type="monotone" dataKey="Commission" name="Commission" stroke="#2563eb" strokeWidth={2.5} fillOpacity={1} fill="url(#colorComm)" />
+                    <Area type="monotone" dataKey="Volume" name="Sales Volume" stroke="#10b981" strokeWidth={2.5} fillOpacity={1} fill="url(#colorVol)" isAnimationActive={false} />
+                    <Area type="monotone" dataKey="Commission" name="Commission" stroke="#2563eb" strokeWidth={2.5} fillOpacity={1} fill="url(#colorComm)" isAnimationActive={false} />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -750,13 +874,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </button>
                     </td>
                     <td className="p-3.5 text-right">
-                      <button
-                        onClick={() => handleDeleteProperty(p.id)}
-                        className="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors cursor-pointer"
-                        title="Delete Property"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          onClick={() => handleOpenEditModal(p)}
+                          className="p-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors cursor-pointer"
+                          title="Edit Property Listing"
+                        >
+                          <Edit className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteProperty(p.id)}
+                          className="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors cursor-pointer"
+                          title="Delete Property"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -1090,6 +1223,242 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   className="flex-1 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors cursor-pointer"
                 >
                   Publish Listing
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Edit Property Listing */}
+      {editingProperty && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-8">
+            <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-extrabold flex items-center gap-2">
+                  <Edit className="w-5 h-5 text-blue-400" />
+                  <span>Edit Property Listing</span>
+                </h3>
+                <p className="text-xs text-slate-400">Editing ID: {editingProperty.id}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingProperty(null)}
+                className="p-1.5 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEditProperty} className="p-6 space-y-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Property Title</label>
+                  <input
+                    type="text"
+                    required
+                    value={editTitle}
+                    onChange={(e) => setEditTitle(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-hidden focus:border-blue-600 font-medium"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Price (USD Base)</label>
+                  <input
+                    type="number"
+                    required
+                    value={editPrice}
+                    onChange={(e) => setEditPrice(Number(e.target.value))}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-hidden focus:border-blue-600 font-semibold"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Listing Status</label>
+                  <select
+                    value={editStatus}
+                    onChange={(e) => setEditStatus(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-hidden focus:border-blue-600"
+                  >
+                    <option value="For Sale">For Sale</option>
+                    <option value="For Rent">For Rent</option>
+                    <option value="Short Let">Short Let</option>
+                    <option value="Under Contract">Under Contract</option>
+                    <option value="Sold">Sold</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Property Type</label>
+                  <select
+                    value={editType}
+                    onChange={(e) => setEditType(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-hidden focus:border-blue-600"
+                  >
+                    <option value="House">House</option>
+                    <option value="Villa">Villa</option>
+                    <option value="Apartment">Apartment</option>
+                    <option value="Commercial">Commercial</option>
+                    <option value="Penthouse">Penthouse</option>
+                    <option value="Land">Land</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Category</label>
+                  <select
+                    value={editCategory}
+                    onChange={(e) => setEditCategory(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-hidden focus:border-blue-600"
+                  >
+                    <option value="Houses">Houses</option>
+                    <option value="Apartments">Apartments</option>
+                    <option value="Villas">Villas</option>
+                    <option value="Commercial">Commercial</option>
+                    <option value="Land">Land</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">City</label>
+                  <input
+                    type="text"
+                    required
+                    value={editCity}
+                    onChange={(e) => setEditCity(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-hidden focus:border-blue-600"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Address</label>
+                  <input
+                    type="text"
+                    required
+                    value={editAddress}
+                    onChange={(e) => setEditAddress(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-hidden focus:border-blue-600"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Bedrooms</label>
+                  <input
+                    type="number"
+                    value={editBeds}
+                    onChange={(e) => setEditBeds(Number(e.target.value))}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-hidden focus:border-blue-600"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Bathrooms</label>
+                  <input
+                    type="number"
+                    value={editBaths}
+                    onChange={(e) => setEditBaths(Number(e.target.value))}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-hidden focus:border-blue-600"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Garages</label>
+                  <input
+                    type="number"
+                    value={editGarages}
+                    onChange={(e) => setEditGarages(Number(e.target.value))}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-hidden focus:border-blue-600"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Building SqFt</label>
+                  <input
+                    type="number"
+                    value={editBuildingSqft}
+                    onChange={(e) => setEditBuildingSqft(Number(e.target.value))}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-hidden focus:border-blue-600"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Property Description</label>
+                <textarea
+                  rows={3}
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-hidden focus:border-blue-600"
+                />
+              </div>
+
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Image URLs (One per line)</label>
+                <textarea
+                  rows={2}
+                  value={editImages}
+                  onChange={(e) => setEditImages(e.target.value)}
+                  placeholder="https://..."
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-hidden focus:border-blue-600 text-[11px] font-mono"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Features (comma separated)</label>
+                  <input
+                    type="text"
+                    value={editFeatures}
+                    onChange={(e) => setEditFeatures(e.target.value)}
+                    placeholder="24/7 Security, Swimming Pool, Solar Power"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-hidden focus:border-blue-600"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Amenities (comma separated)</label>
+                  <input
+                    type="text"
+                    value={editAmenities}
+                    onChange={(e) => setEditAmenities(e.target.value)}
+                    placeholder="Smart Home Automation, Ocean View, Helipad"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-hidden focus:border-blue-600"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 pt-2">
+                <input
+                  type="checkbox"
+                  id="editIsFeatured"
+                  checked={editIsFeatured}
+                  onChange={(e) => setEditIsFeatured(e.target.checked)}
+                  className="w-4 h-4 text-blue-600 rounded-xs border-slate-300 focus:ring-blue-500 cursor-pointer"
+                />
+                <label htmlFor="editIsFeatured" className="font-bold text-slate-800 cursor-pointer">
+                  Highlight as Featured Property Listing on Homepage
+                </label>
+              </div>
+
+              <div className="flex items-center gap-2 pt-4 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setEditingProperty(null)}
+                  className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold hover:bg-slate-100 transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Save Property Changes</span>
                 </button>
               </div>
             </form>

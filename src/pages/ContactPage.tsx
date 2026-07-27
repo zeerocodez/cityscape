@@ -194,7 +194,7 @@ export const ContactPage: React.FC = () => {
               </span>
               <h3 className="text-lg font-bold text-white">CEO Akracy Akra</h3>
               <p className="text-xs text-slate-300 leading-relaxed">
-                For high-value off-market acquisitions ($1M+) or confidential corporate advisory, contact CEO Akracy Akra directly.
+                For high-value off-market acquisitions (₦500M+) or confidential corporate advisory, contact CEO Akracy Akra directly.
               </p>
             </div>
 

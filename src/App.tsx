@@ -22,7 +22,7 @@ import { X, Lock, Mail, User, CheckCircle2, ArrowRight } from "lucide-react";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<string>("home");
-  const [currency, setCurrency] = useState<Currency>("USD");
+  const [currency, setCurrency] = useState<Currency>("NGN");
 
   // Saved Favorites State
   const [savedPropertyIds, setSavedPropertyIds] = useState<string[]>(() => {
@@ -73,7 +73,7 @@ export default function App() {
     city: "All",
     category: "All",
     priceMin: 0,
-    priceMax: 10000000,
+    priceMax: 250000,
     bedrooms: "Any",
     bathrooms: "Any",
     searchKeyword: "",

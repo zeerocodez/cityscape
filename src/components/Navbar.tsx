@@ -79,11 +79,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onChange={(e) => setCurrency(e.target.value as Currency)}
                 className="bg-transparent text-white font-medium focus:outline-hidden cursor-pointer text-xs"
               >
-                <option value="USD" className="bg-slate-900 text-white">
-                  USD ($)
-                </option>
                 <option value="NGN" className="bg-slate-900 text-white">
                   NGN (₦)
+                </option>
+                <option value="USD" className="bg-slate-900 text-white">
+                  USD ($)
                 </option>
                 <option value="EUR" className="bg-slate-900 text-white">
                   EUR (€)

@@ -92,7 +92,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
       city: "All",
       category: "All",
       priceMin: 0,
-      priceMax: 10000000,
+      priceMax: 250000,
       bedrooms: "Any",
       bathrooms: "Any",
       searchKeyword: "",
@@ -292,9 +292,9 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
             </div>
             <input
               type="range"
-              min="200000"
-              max="10000000"
-              step="100000"
+              min="10"
+              max="250000"
+              step="2500"
               value={appliedFilters.priceMax}
               onChange={(e) => onUpdateFilters({ priceMax: Number(e.target.value) })}
               className="w-full accent-blue-600 cursor-pointer"

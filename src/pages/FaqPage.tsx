@@ -15,11 +15,11 @@ export const FaqPage: React.FC = () => {
     },
     {
       q: "What currencies are accepted for property purchases?",
-      a: "We accept payments in US Dollars ($ USD), Nigerian Naira (₦ NGN), British Pounds (£ GBP), and UAE Dirhams (AED), with real-time exchange rates provided at agreement signing.",
+      a: "We primarily list prices in Nigerian Naira (₦ NGN), and also accept payments in US Dollars ($ USD), British Pounds (£ GBP), and UAE Dirhams (AED), with real-time exchange rates provided at agreement signing.",
     },
     {
       q: "How can I schedule a private inspection with CEO Akracy Akra?",
-      a: "For high-value property acquisitions ($1M+), you can request a direct consultation or private site viewing by clicking 'Book Tour' on any listing or calling +234 8102889090.",
+      a: "For high-value property acquisitions (₦500M+), you can request a direct consultation or private site viewing by clicking 'Book Tour' on any listing or calling +234 8102889090.",
     },
   ];
 

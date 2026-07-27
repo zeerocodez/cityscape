@@ -475,12 +475,12 @@ export default function App() {
                       Sign In with Google
                     </p>
                     <p className="text-[10px] text-slate-500 font-normal">
-                      Super Admin: <span className="font-bold text-amber-600">zeerocodes@gmail.com</span>
+                      Authenticate with Google OAuth 2.0
                     </p>
                   </div>
                 </div>
-                <span className="px-2 py-1 bg-amber-100 text-amber-900 font-extrabold text-[9px] rounded-lg">
-                  VERIFY GOOGLE AUTH
+                <span className="px-2.5 py-1 bg-slate-100 text-slate-700 font-bold text-[10px] rounded-lg">
+                  Verify
                 </span>
               </button>
             </div>

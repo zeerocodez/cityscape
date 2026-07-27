@@ -240,8 +240,8 @@ export const GoogleAuthModal: React.FC<GoogleAuthModalProps> = ({
             </div>
 
             <div>
-              <span className="px-3 py-1 bg-amber-100 text-amber-900 font-extrabold text-[10px] rounded-full uppercase tracking-widest">
-                👑 Super Admin Granted
+              <span className="px-3 py-1 bg-emerald-100 text-emerald-900 font-extrabold text-[10px] rounded-full uppercase tracking-widest">
+                Identity Verified
               </span>
               <h4 className="text-xl font-black text-slate-900 mt-2">Authentication Successful</h4>
               <p className="text-xs text-slate-600 font-medium mt-1">

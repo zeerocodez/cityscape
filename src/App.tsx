@@ -387,7 +387,7 @@ export default function App() {
                 {userEmail ? "Account Authentication" : "Sign In to Cityscape"}
               </h3>
               <p className="text-xs text-slate-500 mt-1">
-                Secure workspace authentication with Google SSO & Super Admin capabilities.
+                Secure workspace authentication with Google SSO.
               </p>
             </div>
 
@@ -396,17 +396,12 @@ export default function App() {
               <div className="p-4 rounded-2xl bg-slate-900 text-white space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-amber-500 text-slate-950 font-black flex items-center justify-center text-sm shadow-sm">
-                      👑
+                    <div className="w-8 h-8 rounded-full bg-blue-600 text-white font-black flex items-center justify-center text-sm shadow-sm">
+                      <User className="w-4 h-4 text-white" />
                     </div>
                     <div>
                       <p className="text-xs font-bold text-white flex items-center gap-1">
                         <span>{userEmail}</span>
-                        {userEmail === "zeerocodes@gmail.com" && (
-                          <span className="bg-amber-400 text-slate-950 text-[9px] font-black px-1.5 py-0.5 rounded-full">
-                            SUPER ADMIN
-                          </span>
-                        )}
                       </p>
                       <p className="text-[10px] text-slate-400 flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3 text-emerald-400" />
@@ -422,7 +417,7 @@ export default function App() {
                       setIsAuthModalOpen(false);
                       setActiveTab("admin");
                     }}
-                    className="flex-1 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs hover:bg-amber-400 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="flex-1 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs hover:bg-blue-500 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <span>Open Admin Portal</span>
                     <ArrowRight className="w-3.5 h-3.5" />

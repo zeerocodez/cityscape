@@ -175,29 +175,20 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </button>
 
-          {/* User Profile / Super Admin Login */}
+          {/* User Profile / Account Button */}
           <button
             onClick={onOpenAuth}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
-              userEmail === "zeerocodes@gmail.com"
-                ? "bg-amber-500/10 border-amber-400/50 text-amber-900 hover:bg-amber-500/20"
-                : userEmail
+              userEmail
                 ? "bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100"
                 : "border-slate-200 text-slate-700 hover:border-blue-500 hover:text-blue-600"
             }`}
             title={userEmail ? `Logged in as ${userEmail}` : "Sign In with Google"}
           >
-            {userEmail === "zeerocodes@gmail.com" ? (
-              <>
-                <div className="w-4 h-4 rounded-full bg-amber-500 text-slate-950 font-black text-[9px] flex items-center justify-center">
-                  👑
-                </div>
-                <span className="font-extrabold text-amber-900">Super Admin</span>
-              </>
-            ) : userEmail ? (
+            {userEmail ? (
               <>
                 <User className="w-4 h-4 text-blue-600" />
-                <span className="max-w-[100px] truncate">{userEmail}</span>
+                <span className="max-w-[120px] truncate">{userEmail}</span>
               </>
             ) : (
               <>

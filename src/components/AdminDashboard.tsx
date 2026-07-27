@@ -409,9 +409,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       <div className="p-8 rounded-3xl bg-slate-950 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl border border-slate-800">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 bg-amber-950/80 px-2.5 py-1 rounded-full border border-amber-800/50 flex items-center gap-1.5">
-              <span>👑</span>
-              <span>Super Admin: zeerocodes@gmail.com</span>
+            <span className="text-[10px] font-extrabold uppercase tracking-widest text-blue-400 bg-blue-950/80 px-2.5 py-1 rounded-full border border-blue-800/50 flex items-center gap-1.5">
+              <span>Admin: zeerocodes@gmail.com</span>
             </span>
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 bg-emerald-950/80 px-2.5 py-1 rounded-full border border-emerald-800/50 flex items-center gap-1.5">
               <svg className="w-3 h-3" viewBox="0 0 24 24">
